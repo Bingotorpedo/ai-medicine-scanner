@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f8c">
+  <meta name="description" content="MediScan ผู้ช่วยอ่านฉลากและจัดการตารางยาเพื่อส่งเสริมการใช้ยาอย่างปลอดภัย">
+  <title>MediScan | ผู้ช่วยจัดการยา</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script defer src="assets/js/storage.js"></script>
+  <script defer src="assets/js/scanner.js"></script>
+  <script defer src="assets/js/history.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+  <header class="topbar">
+    <a class="brand" href="#dashboard" aria-label="MediScan หน้าหลัก">
+      <img src="assets/images/logo.svg" alt="" width="42" height="42">
+      <span><strong>MediScan</strong><small>ผู้ช่วยจัดการยาอย่างปลอดภัย</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="button button-light" id="fontToggle" type="button" aria-pressed="false">ก+ เพิ่มตัวอักษร</button>
+      <button class="button button-light" id="readPage" type="button">🔊 อ่านคำแนะนำ</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="เมนูหลัก">
+      <a class="nav-link active" href="#dashboard" data-page="dashboard">⌂ <span>ภาพรวม</span></a>
+      <a class="nav-link" href="#scanner" data-page="scanner">▣ <span>สแกนฉลากยา</span></a>
+      <a class="nav-link" href="#medicines" data-page="medicines">＋ <span>รายการยาของฉัน</span></a>
+      <a class="nav-link" href="#schedule" data-page="schedule">◷ <span>ตารางการใช้ยา</span></a>
+      <a class="nav-link" href="#history" data-page="history">▤ <span>ประวัติ</span></a>
+      <a class="nav-link" href="#guide" data-page="guide">ⓘ <span>วิธีใช้และความปลอดภัย</span></a>
+    </nav>
+
+    <main id="main" class="main-content">
+      <section class="page active" id="page-dashboard" aria-labelledby="dashboardTitle">
+        <div class="welcome">
+          <div><p class="eyebrow">MEDICINE CARE ASSISTANT</p><h1 id="dashboardTitle">สวัสดีครับ ยินดีต้อนรับ</h1>
+          <p>จัดการข้อมูลยาและติดตามตารางการใช้ยาได้ในที่เดียว</p></div>
+          <div class="welcome-icon" aria-hidden="true">✚</div>
+        </div>
+        <div class="notice notice-warning"><strong>โปรดทราบ:</strong> MediScan ช่วยอ่านข้อความและจัดระเบียบข้อมูลที่คุณกรอกเท่านั้น ไม่สามารถยืนยันชนิดยา วินิจฉัยโรค หรือกำหนดขนาดยาแทนแพทย์/เภสัชกรได้ ให้ยึดฉลากและคำสั่งจากบุคลากรทางการแพทย์เป็นหลัก</div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">💊</span><span class="stat-label">รายการยาที่บันทึก</span><strong id="statMedicines">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">ตารางยาที่ตั้งไว้</span><strong id="statSchedules">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">▤</span><span class="stat-label">ประวัติการสแกน</span><strong id="statScans">0</strong></article>
+        </div>
+        <div class="section-heading"><div><h2>เมนูด่วน</h2><p>เลือกสิ่งที่ต้องการทำ</p></div></div>
+        <div class="quick-grid">
+          <a class="quick-card" href="#scanner"><span>📷</span><strong>สแกนฉลากยา</strong><small>อ่านข้อความจากภาพ</small></a>
+          <a class="quick-card" href="#medicines"><span>💊</span><strong>เพิ่มรายการยา</strong><small>บันทึกตามฉลากหรือใบสั่งยา</small></a>
+          <a class="quick-card" href="#schedule"><span>🗓️</span><strong>จัดตารางยา</strong><small>ตั้งเวลาเตือนในอุปกรณ์นี้</small></a>
+        </div>
+        <div class="section-heading"><div><h2>รายการที่ใกล้ถึงเวลา</h2><p>อ้างอิงจากตารางที่คุณบันทึก</p></div><a href="#schedule" class="text-link">ดูตารางทั้งหมด →</a></div>
+        <div id="todaySchedule" class="list-panel"><p class="empty-state">ยังไม่มีตารางยา</p></div>
+      </section>
+
+      <section class="page" id="page-scanner" aria-labelledby="scannerTitle">
+        <div class="page-heading"><p class="eyebrow">OCR MEDICINE LABEL</p><h1 id="scannerTitle">สแกนฉลากยา</h1><p>ถ่ายภาพหรือเลือกรูปฉลาก เพื่ออ่านข้อความภาษาไทยและภาษาอังกฤษ</p></div>
+        <div class="content-card">
+          <div class="scanner-actions">
+            <label class="button button-primary" for="imageInput">🖼️ เลือกรูปภาพ</label>
+            <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button class="button button-secondary" id="cameraStart" type="button">📷 เปิดกล้อง</button>
+          </div>
+          <video id="cameraVideo" class="camera-video" playsinline autoplay hidden></video>
+          <div id="cameraActions" class="button-row" hidden><button class="button button-primary" id="capturePhoto" type="button">ถ่ายภาพ</button><button class="button button-outline" id="cameraStop" type="button">ปิดกล้อง</button></div>
+          <div id="imagePreviewWrap" class="image-preview-wrap"><div class="empty-state">ยังไม่ได้เลือกรูปภาพ</div><img id="imagePreview" alt="ภาพตัวอย่างฉลากยา" hidden></div>
+          <div class="button-row"><button class="button button-primary" id="runOcr" type="button" disabled>อ่านข้อความบนฉลาก</button><button class="button button-outline" id="clearImage" type="button">ล้างภาพ</button></div>
+          <div id="ocrStatus" class="status-line" role="status" aria-live="polite">เลือกรูปภาพเพื่อเริ่มต้น</div>
+          <div class="progress-track" id="ocrProgressWrap" hidden><div id="ocrProgress"></div></div>
+          <div id="ocrResult" class="ocr-result" hidden><h2>ข้อความที่อ่านได้</h2><p class="muted">OCR อาจอ่านตัวเลขหรืออักษรผิด กรุณาเทียบกับฉลากจริงทุกครั้ง</p><textarea id="ocrText" rows="7" aria-label="ข้อความที่ OCR อ่านได้"></textarea><div class="button-row"><button class="button button-secondary" id="copyOcr" type="button">คัดลอกข้อความ</button><button class="button button-primary" id="saveOcr" type="button">บันทึกในประวัติ</button></div></div>
+        </div>
+        <div class="notice notice-info">ภาพจะถูกประมวลผลในเบราว์เซอร์นี้โดยใช้ Tesseract.js และข้อมูลภาษาโหลดจาก CDN เมื่อเชื่อมต่ออินเทอร์เน็ต ไม่ควรใช้ผล OCR เพื่อตัดสินใจรับประทานยาโดยลำพัง</div>
+      </section>
+
+      <section class="page" id="page-medicines" aria-labelledby="medicinesTitle">
+        <div class="page-heading"><p class="eyebrow">MY MEDICINES</p><h1 id="medicinesTitle">รายการยาของฉัน</h1><p>บันทึกข้อมูลตามฉลากยา ใบสั่งยา หรือข้อมูลที่เภสัชกรยืนยันแล้ว</p></div>
+        <div class="content-card">
+          <h2 id="medicineFormTitle">เพิ่มรายการยา</h2>
+          <form id="medicineForm" class="form-grid">
+            <input type="hidden" id="medicineId">
+            <label>ชื่อยาตามฉลาก <input id="medicineName" required maxlength="100" placeholder="เช่น ชื่อยาที่ระบุบนฉลาก"></label>
+            <label>ตัวยาสำคัญ (ถ้าทราบ) <input id="medicineIngredient" maxlength="100" placeholder="กรอกตามฉลากหรือคำยืนยัน"></label>
+            <label>ความแรงตามฉลาก <input id="medicineStrength" maxlength="80" placeholder="เช่น 500 mg (ตรวจสอบจากฉลาก)"></label>
+            <label>ประเภท/หมวดหมู่ที่ยืนยันแล้ว
+              <select id="medicineCategory"><option value="ยังไม่ยืนยัน">ยังไม่ยืนยัน</option><option>ยาตามใบสั่งแพทย์</option><option>ยาที่ซื้อใช้เอง</option><option>วิตามิน/อาหารเสริม</option><option>อื่น ๆ</option></select>
+            </label>
+            <label class="full-width">คำแนะนำตามฉลากหรือใบสั่งยา <textarea id="medicineInstructions" rows="3" placeholder="คัดลอกคำสั่งที่ได้รับ ห้ามเดาหรือกำหนดเอง"></textarea></label>
+            <label class="full-width check-label"><input id="medicineVerified" type="checkbox"> ข้อมูลนี้ได้รับการตรวจสอบกับเภสัชกร/บุคลากรทางการแพทย์แล้ว</label>
+            <div class="full-width button-row"><button class="button button-primary" type="submit">บันทึกรายการยา</button><button class="button button-outline" type="reset" id="medicineCancel" hidden>ยกเลิกแก้ไข</button></div>
+          </form>
+        </div>
+        <div class="section-heading"><div><h2>ยาที่บันทึกไว้</h2><p>ข้อมูลส่วนนี้จัดเก็บในเบราว์เซอร์ของอุปกรณ์</p></div></div>
+        <div id="medicineList" class="cards-list"><p class="empty-state">ยังไม่มีรายการยา</p></div>
+      </section>
+
+      <section class="page" id="page-schedule" aria-labelledby="scheduleTitle">
+        <div class="page-heading"><p class="eyebrow">MEDICATION SCHEDULE</p><h1 id="scheduleTitle">ตารางการใช้ยา</h1><p>ตั้งเวลาตามคำสั่งที่ได้รับจากแพทย์หรือเภสัชกรเท่านั้น</p></div>
+        <div class="content-card">
+          <h2>เพิ่มตารางยา</h2>
+          <form id="scheduleForm" class="form-grid">
+            <label class="full-width">เลือกรายการยา <select id="scheduleMedicine" required><option value="">กรุณาเพิ่มรายการยาก่อน</option></select></label>
+            <label>เวลา <input id="scheduleTime" type="time" required></label>
+            <label>หมายเหตุ (ไม่บังคับ) <input id="scheduleNote" maxlength="120" placeholder="เช่น ตามคำสั่งบนฉลาก"></label>
+            <label class="full-width">วันที่ใช้
+              <select id="scheduleDays"><option value="daily">ทุกวัน</option><option value="weekdays">วันจันทร์–ศุกร์</option><option value="weekends">วันเสาร์–อาทิตย์</option></select>
+            </label>
+            <div class="full-width"><button class="button button-primary" type="submit">เพิ่มลงตาราง</button></div>
+          </form>
+          <p class="form-hint">การเตือนในเว็บต้องเปิดเว็บไซต์ไว้ และอนุญาตการแจ้งเตือนของเบราว์เซอร์ หากปิดเว็บหรืออุปกรณ์ อาจไม่มีการเตือน</p>
+          <button class="button button-secondary" id="enableNotifications" type="button">เปิดการแจ้งเตือนในเบราว์เซอร์</button>
+        </div>
+        <div class="section-heading"><div><h2>ตารางที่ตั้งไว้</h2><p>กด “บันทึกว่าใช้แล้ว” เฉพาะเมื่อได้ใช้ยาตามคำสั่งจริง</p></div></div>
+        <div id="scheduleList" class="cards-list"><p class="empty-state">ยังไม่มีตารางยา</p></div>
+      </section>
+
+      <section class="page" id="page-history" aria-labelledby="historyTitle">
+        <div class="page-heading"><p class="eyebrow">ACTIVITY LOG</p><h1 id="historyTitle">ประวัติ</h1><p>ประวัติการอ่านข้อความและการบันทึกการใช้ยาที่ผู้ใช้ทำเครื่องหมาย</p></div>
+        <div class="content-card"><div class="section-heading inline-heading"><h2>ประวัติการสแกน</h2><button class="button button-danger button-small" id="clearHistory" type="button">ล้างประวัติ</button></div><div id="scanHistory" class="cards-list"><p class="empty-state">ยังไม่มีประวัติ</p></div></div>
+        <div class="content-card"><h2>บันทึกการใช้ยาตามตาราง</h2><div id="doseHistory" class="cards-list"><p class="empty-state">ยังไม่มีบันทึก</p></div></div>
+      </section>
+
+      <section class="page" id="page-guide" aria-labelledby="guideTitle">
+        <div class="page-heading"><p class="eyebrow">HELP & SAFETY</p><h1 id="guideTitle">วิธีใช้และความปลอดภัย</h1><p>คำแนะนำสำหรับผู้สูงอายุ ผู้ดูแล และผู้ทดลองใช้โครงงาน</p></div>
+        <div class="content-card guide-content">
+          <h2>วิธีใช้งาน MediScan</h2>
+          <ol><li>สแกนฉลากยาและตรวจสอบข้อความกับบรรจุภัณฑ์จริง</li><li>เพิ่มรายการยาโดยกรอกตามฉลากหรือคำสั่งจากบุคลากรทางการแพทย์</li><li>เลือกหมวดหมู่เป็น “ยืนยันแล้ว” เฉพาะเมื่อได้รับการตรวจสอบจริง</li><li>สร้างตารางเวลาโดยคัดลอกจากคำสั่งที่ได้รับ ห้ามเปลี่ยนขนาดหรือความถี่เอง</li><li>ทำเครื่องหมายว่าใช้ยาแล้วเฉพาะเมื่อได้ใช้ยาจริง และตรวจสอบประวัติอย่างสม่ำเสมอ</li></ol>
+          <h2>ข้อควรระวังสำคัญ</h2>
+          <ul><li>แอปไม่สามารถระบุชนิดยาได้อย่างน่าเชื่อถือจากรูปร่างหรือภาพถ่ายเพียงอย่างเดียว</li><li>ห้ามใช้แอปคำนวณขนาดยา แนะนำให้เพิ่ม/ลด/หยุดยา หรือทดแทนคำแนะนำแพทย์</li><li>การแจ้งเตือนไม่ได้ยืนยันว่าผู้ใช้รับประทานยาจริง และการบันทึกซ้ำไม่ใช่ระบบป้องกันการได้รับยาเกินขนาดอย่างสมบูรณ์</li><li>หากไม่แน่ใจว่ารับประทานยาไปแล้วหรือไม่ อย่ารับประทานซ้ำเพื่อแก้ปัญหา ให้สอบถามเภสัชกรหรือแพทย์</li><li>หากสงสัยว่าใช้ยาเกินขนาดหรือมีอาการผิดปกติ ให้ขอความช่วยเหลือทางการแพทย์ทันที</li></ul>
+          <h2>ความเป็นส่วนตัว</h2><p>ข้อมูลถูกเก็บใน LocalStorage ของเบราว์เซอร์เครื่องนี้ ไม่มีบัญชีผู้ใช้หรือระบบสำรองข้อมูลอัตโนมัติ การล้างข้อมูลเบราว์เซอร์อาจทำให้ข้อมูลหาย ไม่ควรบันทึกข้อมูลส่วนบุคคลที่ไม่จำเป็นบนอุปกรณ์สาธารณะ</p>
+          <h2>เกี่ยวกับโครงงาน</h2><p>MediScan เป็นโครงงานต้นแบบเพื่อศึกษาการใช้ OCR ช่วยอ่านข้อความฉลากยาและเครื่องมือจัดการตารางยา ตัวแปรที่ควรประเมิน ได้แก่ ความถูกต้องในการอ่านข้อความ ความถูกต้องในการจำแนกข้อมูลที่ผ่านการยืนยัน และความสามารถในการใช้งานของผู้สูงอายุ</p>
+        </div>
+      </section>
+      <footer class="footer">MediScan · เครื่องมือช่วยอ่านข้อความและจัดการข้อมูลเบื้องต้น ไม่ใช่อุปกรณ์วินิจฉัยหรือสั่งใช้ยา</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
