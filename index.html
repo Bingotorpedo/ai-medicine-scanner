@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แอพลิเคชันจําแนกประเภทยา – AI Medicine Scanner</title>
+<link rel="icon" href="assets/images/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script defer src="assets/js/storage.js"></script>
+<script defer src="assets/js/history.js"></script>
+<script defer src="assets/js/scanner.js"></script>
+<script defer src="assets/js/app.js"></script>
+</head>
+<body>
+<nav aria-label="เมนูหลัก">
+  <div class="brand"><img src="assets/images/logo.svg" alt="" width="40" height="40"><b>จําแนกประเภทยา<small>AI Medicine Scanner</small></b></div>
+  <a href="#dashboard"><i>🏠</i>ภาพรวม</a>
+  <a href="#scanner"><i>📷</i>สแกนยา</a>
+  <a href="#results"><i>📋</i>ผลสแกน</a>
+  <a href="#history"><i>🕘</i>ประวัติ</a>
+  <a href="#guide"><i>📖</i>วิธีใช้</a>
+  <a href="#about"><i>ℹ️</i>เกี่ยวกับ</a>
+</nav>
+<main>
+  <p class="warn">⚠️ ระบบนี้เป็นเครื่องมืออ่านข้อความเบื้องต้นเท่านั้น ผลอาจผิดพลาด และไม่ใช่การยืนยันชนิดยา โปรดตรวจสอบกับเภสัชกรก่อนใช้ยา</p>
+
+  <section id="dashboard">
+    <div class="hero">
+      <h1>อ่านข้อความบนฉลากยา</h1>
+      <p>ถ่ายกล่อง แผง หรือฉลากยา แล้วให้ระบบอ่านภาษาไทยและอังกฤษ</p>
+      <a class="btn" href="#scanner">📷 เริ่มสแกน</a>
+    </div>
+    <div class="grid">
+      <div class="card">รายการที่บันทึกไว้<strong id="stat-count">0</strong></div>
+      <div class="card">สแกนล่าสุด<strong id="stat-last">–</strong></div>
+    </div>
+  </section>
+
+  <section id="scanner" hidden>
+    <h1>สแกนฉลากยา</h1>
+    <div class="card">
+      <div class="row">
+        <label class="btn">📷 ถ่ายภาพ<input id="camera" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn alt">🖼️ อัปโหลดภาพ<input id="upload" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></label>
+      </div>
+      <p id="scan-empty" class="empty">ยังไม่ได้เลือกภาพ (รองรับ JPG, JPEG, PNG)</p>
+      <img id="preview" alt="ตัวอย่างภาพก่อนสแกน" hidden>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div id="progress" role="status" hidden><span class="spin"></span><span id="status"></span><progress id="bar" max="100" value="0"></progress></div>
+      <div class="row">
+        <button class="btn" id="scan" disabled>🔍 อ่านข้อความ</button>
+        <button class="btn alt" id="reset">สแกนภาพใหม่</button>
+      </div>
+      <p class="note">ภาพถูกประมวลผลในเครื่องของคุณ ไม่ถูกส่งไปเซิร์ฟเวอร์ (ระบบดาวน์โหลดเฉพาะโปรแกรม OCR และข้อมูลภาษาจากอินเทอร์เน็ต) ภาพย่อและผลสแกนจะบันทึกไว้ในเบราว์เซอร์นี้</p>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h1>ผลการสแกน</h1>
+    <div id="result-empty" class="card empty">ยังไม่มีผลที่เลือก <a href="#scanner">สแกนภาพ</a> หรือเลือกจาก <a href="#history">ประวัติ</a></div>
+    <div id="result-box" class="card" hidden>
+      <p id="meta" class="note"></p>
+      <p id="low" class="error">ความมั่นใจของ OCR ต่ำ ควรถ่ายใหม่ให้คมชัดและสว่างขึ้น</p>
+      <img id="result-img" alt="ภาพที่สแกน">
+      <dl id="fields"></dl>
+      <h2>ข้อความบนฉลาก</h2>
+      <pre id="raw"></pre>
+      <div class="row">
+        <button class="btn" id="copy">คัดลอกข้อความ</button>
+        <button class="btn alt" id="download">ดาวน์โหลด TXT</button>
+        <a class="btn alt" href="#scanner">สแกนภาพใหม่</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" hidden>
+    <h1>ประวัติการสแกน</h1>
+    <div class="row">
+      <input id="search" type="search" placeholder="ค้นหาข้อความหรือวันที่" aria-label="ค้นหาประวัติ">
+      <button class="btn danger" id="clear-all">ล้างทั้งหมด</button>
+    </div>
+    <div id="history-list"></div>
+  </section>
+
+  <section id="guide" hidden>
+    <h1>วิธีใช้งาน</h1>
+    <div class="card"><ol>
+      <li>กด “ถ่ายภาพ” หรือ “อัปโหลดภาพ”</li>
+      <li>ตรวจภาพตัวอย่าง แล้วกด “อ่านข้อความ” (ครั้งแรกใช้เวลาโหลดข้อมูลภาษา)</li>
+      <li>เทียบผลกับฉลากจริงทุกครั้ง โดยเฉพาะตัวเลขความแรงยาและวันหมดอายุ</li>
+    </ol>
+    <h2>ถ่ายอย่างไรให้อ่านได้ดี</h2>
+    <ul><li>แสงสว่างพอ ไม่มีแสงสะท้อน</li><li>ถ่ายตรง ให้ข้อความเต็มกรอบและคมชัด</li><li>ถ่ายทีละด้านของกล่องหรือฉลาก</li></ul></div>
+  </section>
+
+  <section id="about" hidden>
+    <h1>เกี่ยวกับโครงงาน</h1>
+    <div class="card">
+      <p>โครงงานนักเรียนเพื่อทดลองใช้ OCR ช่วยอ่านฉลากยา สร้างด้วย HTML, CSS, JavaScript, Tesseract.js และ LocalStorage</p>
+      <p>ระบบไม่ระบุชนิดยา ไม่แนะนำขนาดรับประทาน ไม่วินิจฉัยโรค และไม่ให้ข้อมูลสรรพคุณหรือผลข้างเคียง การแยกหมวดหมู่เป็นการเดาจากรูปแบบข้อความเท่านั้น</p>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+</body>
+</html>
